@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .container {
+            width: 380px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #d62828;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stats {
+            background: #f8f1d3;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .inputBox {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .inputBox input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .inputBox button {
+            padding: 8px 10px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .addBtn {
+            background: orange;
+            color: white;
+        }
+
+        .clearBtn {
+            background: red;
+            color: white;
+        }
+
+        .todo {
+            padding: 10px;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #fff3cd;
+        }
+
+        .done {
+            background: #d4edda;
+            text-decoration: line-through;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid gray;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .done .icon {
+            background: green;
+            color: white;
+            border: none;
+        }
+
+        .task {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .edit,
+        .delete {
+            cursor: pointer;
+        }
+
+        .edit {
+            color: orange;
+        }
+
+        .delete {
+            color: gray;
+        }
+
+        .delete:hover {
+            color: red;
+        }
+
+        .empty {
+            text-align: center;
+            color: gray;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h3>Công việc chuẩn bị Tết</h3>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="inputBox">
+            <input id="newTask" placeholder="Nhập công việc mới...">
+            <button class="addBtn" onclick="addTask()">Thêm</button>
+            <button class="clearBtn" onclick="clearAll()">Xóa toàn bộ</button>
+        </div>
+
+        <div id="todoList" class="todo"></div>
+
+    </div>
+
+    <script>
+
+        const initialTodos = [
+            { id: 1, task: "Mua bánh chưng", done: true },
+            { id: 2, task: "Dọn nhà đón Tết", done: true },
+            { id: 3, task: "Gói bánh chưng", done: false }
+        ];
+
+        let todos = JSON.parse(localStorage.getItem("myTodos")) || initialTodos;
+        let editIndex = -1;
+
+        function render() {
+
+            let html = "";
+
+            // CHIA TỶ LỆ 
+            let total = todos.length;
+            let done = todos.filter(t => t.done).length;
+            let percent = total ? Math.round(done / total * 100) : 0;
+
+            document.getElementById("stats").innerText =
+                `Tổng công việc: ${total} | Đã hoàn thành: ${done} (${percent}%)`;
+
+            if (total === 0) {
+                document.getElementById("todoList").innerHTML =
+                    `<div class="empty">Chưa có công việc nào...</div>`;
+                return;
+            }
+
+            todos.forEach((todo, index) => {
+
+                html += `<div class="item ${todo.done ? "done" : ""}">`;
+
+                if (editIndex === index) {
+                    html += `
+            <input value="${todo.task}"
+                onkeydown="handleEdit(event,${index})"
+                id="editInput">
+            `;
+                } else {
+                    html += `
+            <div class="task" onclick="toggle(${index})">
+                <div class="icon">${todo.done ? "✔" : ""}</div>
+                ${todo.task}
+            </div>
+            `;
+                }
+
+                html += `
+        <span class="edit" onclick="startEdit(${index})">✏️</span>
+        <span class="delete" onclick="deleteTask(${index})">🗑</span>
+        </div>`;
+            });
+
+            document.getElementById("todoList").innerHTML = html;
+
+            if (editIndex !== -1) {
+                let input = document.getElementById("editInput");
+                input.focus();
+                input.select();
+            }
+        }
+
+        function save() {
+            localStorage.setItem("myTodos", JSON.stringify(todos));
+            render();
+        }
+
+        function toggle(index) {
+            todos[index].done = !todos[index].done;
+            save();
+        }
+
+        function addTask() {
+            let input = document.getElementById("newTask");
+            let value = input.value.trim();
+
+            if (value === "") return alert("Không được để trống");
+
+            todos.unshift({
+                id: Date.now(),
+                task: value,
+                done: false
+            });
+
+            input.value = "";
+            save();
+        }
+
+        function deleteTask(index) {
+            if (confirm("Xóa công việc này?")) {
+                todos.splice(index, 1);
+                save();
+            }
+        }
+
+        function clearAll() {
+            if (confirm("Xóa toàn bộ công việc?")) {
+                todos = [];
+                localStorage.setItem("myTodos", JSON.stringify(todos));
+                render();
+            }
+        }
+
+        function startEdit(index) {
+            editIndex = index;
+            render();
+        }
+
+        function handleEdit(e, index) {
+
+            if (e.key === "Enter") {
+                let value = e.target.value.trim();
+
+                if (value === "") {
+                    alert("Không được để trống");
+                    return;
+                }
+
+                todos[index].task = value;
+                editIndex = -1;
+                save();
+            }
+
+            if (e.key === "Escape") {
+                editIndex = -1;
+                render();
+            }
+        }
+
+        document.getElementById("newTask").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") addTask();
+        });
+
+        render();
+
+    </script>
+</body>
+</html>

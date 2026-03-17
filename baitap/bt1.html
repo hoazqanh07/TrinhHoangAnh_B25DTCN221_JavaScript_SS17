@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+ <style>
+        body {
+            font-family: Arial;
+            background: #efefef;
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .container {
+            width: 380px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #d63031;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            font-size: 14px;
+        }
+
+        .list {
+            padding: 20px;
+        }
+
+        .todo {
+            background: #efe4c9;
+            border-left: 4px solid orange;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            color: #ff5c8a;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h2>Chuẩn bị Tết Nguyên Đán</h2>
+            <p>Danh sách việc cần làm</p>
+        </div>
+
+        <div class="list" id="todoList"></div>
+
+        <div class="footer">
+            Đã lưu vào localStorage lần đầu tiên • Refresh trang để kiểm tra
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const todosDefault = [
+            { id: 1, task: "Mua bánh chưng", done: false },
+            { id: 2, task: "Dọn nhà đón Tết", done: false },
+            { id: 3, task: "Gói bánh chưng", done: false },
+            { id: 4, task: "Trang trí nhà cửa", done: false }
+        ];
+
+        let todos;
+
+        if (localStorage.getItem("myTodos") === null) {
+
+            localStorage.setItem("myTodos", JSON.stringify(todosDefault));
+
+        }
+
+        todos = JSON.parse(localStorage.getItem("myTodos"));
+
+        function renderTodos() {
+
+            const list = document.getElementById("todoList");
+
+            list.innerHTML = "";
+
+            todos.forEach(todo => {
+
+                const div = document.createElement("div");
+
+                div.className = "todo";
+
+                div.innerHTML = `
+            <div class="left">
+                <span class="icon">🌸</span>
+                <span>${todo.task}</span>
+            </div>
+            <span class="status">${todo.done ? "Đã làm" : "Chưa làm"}</span>
+        `;
+
+                list.appendChild(div);
+
+            });
+
+        }
+
+        renderTodos();
+
+    </script>
+
+</body>
+
+</html>
